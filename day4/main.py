@@ -1,12 +1,22 @@
 from resume_extractor import process_resumes
 from resume_analyzer import analyzing_pipeline
+import json
 
+from fastapi import FastAPI
+from pydantic import BaseModel
 
-input_folder = "./Resumes"
+app = FastAPI(title="Resume Evaluator API")
+output_file = "resume_data.json"
 
-if __name__ == "__main__":
-    # Phase 1: Extract the content of resumes in markdown format
-    md_list = process_resumes(input_folder)
+@app.post("/evaluate")
+def evaluate_resume(request: str):
+        # Phase 1: Extract the content of resumes in markdown format
+        md_list = process_resumes(request)
 
-    # Phase 2: Analyze the content of resumes using LLM and save the output in json file
-    analyzing_pipeline(md_list)
+        # Phase 2: Analyze the content of resumes using LLM and save the output in json file
+        analyzing_pipeline(md_list)
+
+        with open(output_file, "r") as f:
+            result_data = json.load(f)
+
+        return {"result": result_data}
